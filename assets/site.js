@@ -54,7 +54,7 @@ if (!document.querySelector('.mini-emmet')) {
   chat.className = 'mini-emmet'
   chat.id = 'mini-emmet'
   chat.innerHTML = `
-    <summary class="button">💬 Mini Emmet</summary>
+    <summary class="button">💬 Habla con nosotros</summary>
     <section class="mini-emmet-panel" aria-labelledby="mini-emmet-title">
       <h2 id="mini-emmet-title">Mini Emmet</h2>
       <p>¡Hola! Soy Mini Emmet, asistente de Elí Pachano. ¿Qué quieres conocer de La Creación Studio?</p>
