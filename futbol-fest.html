@@ -41,6 +41,27 @@
     @media (max-width: 400px) {
       .ff-sponsor-grid { grid-template-columns: 1fr; }
     }
+
+    .mini-emmet { position: fixed; inset-inline-end: 1rem; bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 20; }
+    .mini-emmet summary { margin-inline-start: auto; width: max-content; cursor: pointer; list-style: none; background: #d6fb53; color: #101210; }
+    .mini-emmet summary::-webkit-details-marker { display: none; }
+    .mini-emmet-panel {
+      width: min(22rem, calc(100vw - 2rem)); max-height: 65vh; overflow: auto;
+      margin-bottom: .65rem; padding: 1rem; border: 1px solid #ffffff42;
+      border-radius: 1rem; background: #171a17; color: #fff; box-shadow: 0 .5rem 2rem #0008;
+    }
+    .mini-emmet[open] { display: flex; flex-direction: column; }
+    .mini-emmet[open] summary { order: 1; }
+    .mini-emmet-panel h2 { margin: 0; font-size: 1.25rem; }
+    .mini-emmet-panel p { margin: .65rem 0; }
+    .mini-emmet-options { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .mini-emmet-options button {
+      padding: .45rem .65rem; border: 1px solid #ffffff70; border-radius: .5rem;
+      background: #282e28; color: #fff; font: inherit; cursor: pointer;
+    }
+    .mini-emmet-options button:hover { background: #414941; }
+    .mini-emmet a { color: #d6fb53; text-decoration: underline; }
+    .mini-emmet :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   </style>
 </head>
 <body>
@@ -183,5 +204,70 @@
     </div>
   </div>
 </footer>
+
+<details class="mini-emmet">
+  <summary class="button">💬 Mini Emmet</summary>
+  <section class="mini-emmet-panel" aria-labelledby="mini-emmet-title">
+    <h2 id="mini-emmet-title">Mini Emmet</h2>
+    <p>¡Hola! Soy Mini Emmet, asistente de Elí Pachano. ¿En qué te ayudo con Fútbol Fest?</p>
+    <div class="mini-emmet-options">
+      <button type="button" data-topic="teams">Equipos e inscripciones</button>
+      <button type="button" data-topic="sponsors">Patrocinios</button>
+      <button type="button" data-topic="venue">Fecha y lugar</button>
+      <button type="button" data-topic="eli">Hablar con Elí</button>
+    </div>
+    <div role="status" aria-atomic="true">
+      <p id="mini-emmet-reply" hidden></p>
+      <a id="mini-emmet-link" target="_blank" rel="noopener noreferrer" hidden></a>
+    </div>
+  </section>
+</details>
+<script>
+  (() => {
+    const chat = document.querySelector('.mini-emmet');
+    const reply = chat.querySelector('#mini-emmet-reply');
+    const link = chat.querySelector('#mini-emmet-link');
+    const responses = {
+      teams: {
+        text: 'El torneo tiene categorías 2017, 2018, 2019 y 2020, según el año de nacimiento. Escríbenos para confirmar cupos y requisitos.',
+        linkText: 'Consultar inscripción por WhatsApp',
+        message: 'Hola, Mini Emmet me orientó sobre Fútbol Fest. Quiero consultar cupos y requisitos para inscribir a mi equipo.'
+      },
+      sponsors: {
+        text: 'Fútbol Fest tiene espacios para marcas. Cuéntanos qué marca representas y te compartimos las opciones de patrocinio.',
+        linkText: 'Consultar patrocinios por WhatsApp',
+        message: 'Hola, Mini Emmet me orientó sobre Fútbol Fest. Quiero conocer las opciones de patrocinio para mi marca.'
+      },
+      venue: {
+        text: 'La edición navideña se realiza del 18 al 20 de diciembre de 2026 en MetroAtletik, Mérida, Venezuela.'
+      },
+      eli: {
+        text: 'Puedes escribirle a Elí por WhatsApp para conversar directamente sobre Fútbol Fest.',
+        linkText: 'Escribirle a Elí por WhatsApp',
+        message: 'Hola, Elí. Vengo del chat de Mini Emmet y quisiera hablar contigo sobre Fútbol Fest.'
+      }
+    };
+
+    chat.querySelectorAll('button[data-topic]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const response = responses[button.dataset.topic];
+        reply.textContent = response.text;
+        reply.hidden = false;
+        link.hidden = !response.message;
+        if (response.message) {
+          link.textContent = response.linkText;
+          link.href = 'https://wa.me/584220710134?text=' + encodeURIComponent(response.message);
+        }
+      });
+    });
+
+    chat.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && chat.open) {
+        chat.open = false;
+        chat.querySelector('summary').focus();
+      }
+    });
+  })();
+</script>
 </body>
 </html>
