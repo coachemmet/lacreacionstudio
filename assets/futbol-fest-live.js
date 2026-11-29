@@ -155,9 +155,19 @@
     return '<div class="fest-score">' + teamImage(team(m.teams[0])) + name(m.teams[0]) + ' <strong>' + m.score.join(" – ") + '</strong> ' +
       name(m.teams[1]) + teamImage(team(m.teams[1])) + '</div>' + (m.final ? '<div style="text-align:center">Final</div>' : "");
   }
+  function goalsFor(match, side) {
+    return (match.goals || []).filter(goal => goal.side === side);
+  }
+  function scorers(match) {
+    const lines = match.teams.map((id, side) => {
+      const goals = goalsFor(match, side);
+      return goals.length ? '<li>'+name(id)+' · '+goals.map(g=>escape(g.name)).join(", ")+'</li>' : "";
+    }).join("");
+    return lines ? '<ul class="fest-scorers">'+lines+'</ul>' : "";
+  }
   function results() {
     const games = record.state.matches.filter(m=>m.final);
-    return games.length ? '<ul>'+games.slice().reverse().map(m=>'<li>'+name(m.teams[0])+' <strong>'+m.score.join(" – ")+'</strong> '+name(m.teams[1])+' <small>'+escape(m.schedule)+'</small></li>').join("")+'</ul>'
+    return games.length ? '<ul>'+games.slice().reverse().map(m=>'<li>'+name(m.teams[0])+' <strong>'+m.score.join(" – ")+'</strong> '+name(m.teams[1])+' <small>'+escape(m.schedule)+'</small>'+scorers(m)+'</li>').join("")+'</ul>'
       : "<p>Aún no hay resultados finales.</p>";
   }
   function pitch(positions, players, editable) {
@@ -165,7 +175,9 @@
       const player = players[i];
       const label = i === 0 ? "Arquero" : "Jugador " + i;
       const tag = editable ? "button" : "div";
-      return '<'+tag+(editable?' type="button"':'')+' class="fest-player" data-position="'+i+'" aria-label="'+label+'" style="left:'+x+'%;top:'+y+'%"><b>'+escape(player?.number || label)+'</b><span>'+escape(player?.name || "")+'</span></'+tag+'>';
+      const photo = https(player?.photo);
+      const portrait = photo ? '<img class="fest-portrait" alt="" draggable="false" src="'+escape(photo)+'">' : "";
+      return '<'+tag+(editable?' type="button"':'')+' class="fest-player" data-position="'+i+'" aria-label="'+label+'" style="left:'+x+'%;top:'+y+'%">'+portrait+'<b>'+escape(player?.number || label)+'</b><span>'+escape(player?.name || "")+'</span></'+tag+'>';
     }).join("")+'</div>';
   }
   function lineup(side) {
@@ -173,8 +185,23 @@
     const published = m?.lineups?.[side];
     const t = team(m?.teams[side]);
     if (!published || !t) return "";
-    return '<h1 class="fest-heading">'+teamImage(t)+escape(t.name)+' · '+escape(published.formation)+'</h1>'+
+    return lineupHeading(t, published.formation)+
       pitch(published.positions,published.players || published.ids.map(id=>t.players?.find(p=>p.id===id)),false);
+  }
+  function lineupHeading(team, formation) {
+    return '<h1 class="fest-heading">'+teamImage(team)+escape(team.name)+' · '+escape(formation)+'</h1>';
+  }
+  const outputs = [
+    ["marcador","Marcador"],["alineacion","Alineación al aire"],
+    ["alineacion&equipo=0","Alineación local"],["alineacion&equipo=1","Alineación visitante"],
+    ["tabla","Clasificación"],["resultados","Resultados"]
+  ];
+  function graphic(type, side) {
+    if (type === "marcador") return score(active());
+    if (type === "alineacion") return lineup(side);
+    if (type === "tabla") return "<h1>Clasificación · Fútbol Fest</h1>"+table();
+    if (type === "resultados") return "<h1>Resultados · Fútbol Fest</h1>"+results();
+    return "";
   }
   function fill(node, html) {
     if (node._festHtml !== html) {
@@ -194,11 +221,7 @@
           (lastError ? '<p>Actualización temporalmente interrumpida.</p>' : "")+'<h3>Clasificación</h3>'+table()+'<h3>Resultados finales</h3>'+results()));
     });
     if (!app || view === "panel") return;
-    let content = "";
-    if (view === "marcador") content = score(active());
-    if (view === "tabla") content = "<h1>Clasificación · Fútbol Fest</h1>"+table();
-    if (view === "resultados") content = "<h1>Resultados · Fútbol Fest</h1>"+results();
-    if (view === "alineacion") content = lineup(query.has("equipo") ? Number(query.get("equipo")) : record.state.side);
+    const content = graphic(view, query.has("equipo") ? Number(query.get("equipo")) : record.state.side);
     fill(app, content ? '<section class="fest-panel">'+content+'</section>' : "");
   }
 
@@ -221,6 +244,9 @@
     document.getElementById("fest-match-controls").hidden = !selected;
     fill(document.getElementById("fest-onair"),active() ? active().teams.map(name).join(" vs. ") : "Sin partido al aire");
     fill(document.getElementById("fest-live-status"),record.state.live ? "Widget en vivo activo" : "Widget en vivo apagado");
+    document.getElementById("fest-output").onchange();
+    document.getElementById("fest-image-team").onchange();
+    if (selected) document.getElementById("fest-goal-side").onchange();
   }
   function render() { renderPublic(); renderPanel(); }
 
@@ -231,7 +257,11 @@
       '<form id="fest-team">'+field("Equipo",'<input name="name" required maxlength="64">')+
       field("URL HTTPS del escudo",'<input name="badge" type="url">')+button("Agregar equipo")+'</form>'+
       '<form id="fest-player">'+field("Equipo",'<select id="fest-teams" name="team" required></select>')+
-      field("Nombre de transmisión",'<input name="name" required maxlength="48">')+field("Dorsal",'<input name="number" type="number" min="0" max="99" required>')+button("Agregar jugador")+'</form></section>'+
+      field("Nombre de transmisión",'<input name="name" required maxlength="48">')+field("Dorsal",'<input name="number" type="number" min="0" max="99" required>')+button("Agregar jugador")+'</form>'+
+      '<form id="fest-image">'+field("Equipo",'<select id="fest-image-team" name="team" required></select>')+
+      field("Imagen de",'<select id="fest-image-player" name="player"></select>')+
+      field("Enlace HTTPS de la imagen",'<input name="image" type="url" placeholder="Vacío para quitar la imagen">')+
+      button("Guardar imagen")+'</form></section>'+
       '<section class="fest-panel"><h2>Partidos y resultados</h2>'+
       '<form id="fest-match-form">'+field("Local",'<select name="home" required></select>')+field("Visitante",'<select name="away" required></select>')+
       field("Horario y cancha",'<input name="schedule" required maxlength="100" placeholder="17 dic · 4:00 p. m. · Cancha 1">')+button("Crear partido")+'</form>'+
@@ -240,17 +270,54 @@
       '<form id="fest-score">'+field("Goles local",'<input name="home" type="number" min="0" max="99" required>')+
       field("Goles visitante",'<input name="away" type="number" min="0" max="99" required>')+
       '<button value="live">Guardar marcador</button><button value="final">Confirmar resultado final</button></form>'+
-      '<form id="fest-lineup">'+field("Alineación",'<select name="side"><option value="0">Local</option><option value="1">Visitante</option></select>')+
+      '<h3>Goleadores del partido</h3><form id="fest-goal">'+
+      field("Equipo del goleador",'<select id="fest-goal-side" name="side"></select>')+
+      field("Jugador",'<select id="fest-goal-player" name="player" required></select>')+
+      '<button value="assign">Asignar a un gol del marcador</button><button value="add">Sumar gol al marcador</button></form>'+
+      '<div id="fest-goals"></div><h3>Preparar alineación</h3><form id="fest-lineup">'+field("Alineación",'<select name="side"><option value="0">Local</option><option value="1">Visitante</option></select>')+
       field("Formación",'<select name="formation">'+Object.keys(formations).map(f=>'<option>'+f+'</option>').join("")+'</select>')+
       '<div id="fest-lineup-players" class="fest-actions"></div><button>Publicar alineación</button></form><div id="fest-preview"></div></div></section>'+
       '<section class="fest-panel"><h2>Transmisión</h2><p id="fest-live-status"></p><form id="fest-live">'+
       field("URL HTTPS de la transmisión",'<input name="url" type="url" required>')+'<button>Activar EN VIVO</button></form><button id="fest-offline">Desactivar EN VIVO</button></section>'+
-      '<section class="fest-panel"><h2>Fuentes de navegador de OBS</h2><div class="fest-actions">'+
-      [["marcador","Marcador"],["alineacion","Alineación al aire"],["alineacion&equipo=0","Alineación local"],["alineacion&equipo=1","Alineación visitante"],["tabla","Clasificación"],["resultados","Resultados"]]
-      .map(([url,label])=>'<a target="_blank" rel="noopener" href="'+appUrl+'?vista='+url+demoSuffix+'">'+label+'</a>').join("")+
-      '</div><a target="_blank" rel="noopener" href="futbol-fest.html'+(demo?'?demo=1':'')+'#resultados-futbol-fest">Página de resultados</a></section>';
+      '<section class="fest-panel"><h2>Vista previa de OBS</h2><div class="fest-actions">'+
+      field("Gráfico",'<select id="fest-output">'+outputs.map(([url,label])=>'<option value="'+url+'">'+label+'</option>').join("")+'</select>')+
+      '<button id="fest-copy-output" type="button">Copiar enlace para OBS</button>'+
+      '<a id="fest-open-output" target="_blank" rel="noopener">Abrir gráfico</a></div>'+
+      '<div id="fest-output-preview" class="fest-output-preview"></div>'+
+      '<a target="_blank" rel="noopener" href="futbol-fest.html'+(demo?'?demo=1':'')+'#resultados-futbol-fest">Página de resultados</a></section>';
     status = document.getElementById("fest-status");
     const element = id => document.getElementById(id);
+    const outputSelect = element("fest-output");
+    const outputLink = element("fest-open-output");
+    outputSelect.onchange = () => {
+      const [type, sideOption] = outputSelect.value.split("&equipo=");
+      const side = sideOption === undefined ? record.state.side : Number(sideOption);
+      outputLink.href = appUrl+"?vista="+outputSelect.value+demoSuffix;
+      const empty = type === "marcador" ? "Pon un partido al aire para ver su marcador." : "Publica la alineación de este equipo para ver el parado táctico.";
+      fill(element("fest-output-preview"),graphic(type,side) || '<p>'+empty+'</p>');
+    };
+    element("fest-copy-output").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(outputLink.href);
+        notify("Enlace para OBS copiado.");
+        element("fest-copy-output").textContent = "Enlace copiado";
+      } catch { notify("Abre el gráfico y copia la dirección de la pestaña."); }
+    };
+    outputSelect.addEventListener("change",()=>{element("fest-copy-output").textContent="Copiar enlace para OBS";});
+    const imageTeam = element("fest-image-team");
+    const imagePlayer = element("fest-image-player");
+    function loadImageValue() {
+      const selectedTeam = team(imageTeam.value);
+      const selectedPlayer = selectedTeam?.players.find(p=>p.id===imagePlayer.value);
+      element("fest-image").elements.image.value = selectedPlayer ? selectedPlayer.photo || "" : selectedTeam?.badge || "";
+    }
+    imageTeam.onchange = () => {
+      fill(imageTeam,options(record.state.teams,t=>escape(t.name),imageTeam.value));
+      const roster = team(imageTeam.value)?.players || [];
+      fill(imagePlayer,'<option value="">Escudo del equipo</option>'+options(roster,p=>escape(p.number+" · "+p.name),imagePlayer.value).replace('<option value="">Seleccionar</option>',""));
+    };
+    imageTeam.addEventListener("change",()=>{imagePlayer.value="";loadImageValue();});
+    imagePlayer.addEventListener("change",loadImageValue);
     if (!demo) element("fest-signout").onclick = async () => {
       try { await request("/auth/v1/logout", {method:"POST",token:await token()}); }
       catch { /* Clear the local session even if the network is down. */ }
@@ -278,6 +345,21 @@
         t.players.push({id:crypto.randomUUID(),name:name.trim(),number:String(Number(number))});
       },e.submitter)) { e.target.elements.name.value = ""; e.target.elements.number.value = ""; }
     });
+    submit("fest-image", ({team:teamId,player:playerId,image},e) => save(state=>{
+      const t = state.teams.find(t=>t.id===teamId);
+      if (!t || (image && !https(image))) throw Error("Elige el equipo y usa un enlace HTTPS directo a la imagen.");
+      const url = image ? https(image) : "";
+      if (!playerId) { t.badge=url; return; }
+      const p = t.players.find(p=>p.id===playerId);
+      if (!p) throw Error("Elige un jugador de este equipo.");
+      p.photo=url;
+      for (const m of state.matches) {
+        const side = m.teams.indexOf(t.id);
+        const lineup = m.lineups?.[side];
+        const index = lineup?.ids.indexOf(p.id) ?? -1;
+        if (index >= 0 && lineup.players?.[index]) lineup.players[index].photo=url;
+      }
+    },e.submitter));
     submit("fest-match-form", async ({home,away,schedule},e) => {
       if (await save(state=>{
         if (home===away || !schedule.trim()) throw Error("Elige dos equipos distintos e indica horario y cancha.");
@@ -285,11 +367,51 @@
       },e.submitter)) e.target.reset();
     });
     const getSelected = () => record.state.matches.find(m=>m.id===selectedMatch);
+    const goalSide = element("fest-goal-side");
+    const goalPlayer = element("fest-goal-player");
+    goalSide.onchange = () => {
+      const m = getSelected();
+      if (!m) return;
+      fill(goalSide,m.teams.map((id,i)=>'<option value="'+i+'"'+(String(i)===goalSide.value?' selected':'')+'>'+name(id)+'</option>').join(""));
+      const roster = team(m.teams[Number(goalSide.value)])?.players || [];
+      fill(goalPlayer,options(roster,p=>escape(p.number+" · "+p.name),goalPlayer.value));
+      const goals = m.goals || [];
+      fill(element("fest-goals"),goals.length ? '<ul>'+goals.map(goal=>'<li>'+name(m.teams[goal.side])+' · '+escape(goal.name)+
+        ' <button type="button" data-remove-goal="'+escape(goal.id)+'">Quitar atribución</button></li>').join("")+'</ul>' : "<p>Aún no hay goleadores anotados.</p>");
+    };
+    element("fest-goals").onclick = e => {
+      const id = e.target.dataset.removeGoal;
+      if (id) save(state=>{
+        const m = state.matches.find(m=>m.id===selectedMatch);
+        m.goals = m.goals.filter(goal=>goal.id!==id);
+      },e.target);
+    };
+    submit("fest-goal",async ({side,player},e)=>{
+      const index = Number(side);
+      const add = e.submitter.value==="add";
+      const matchId = selectedMatch;
+      if (await save(state=>{
+        const m = state.matches.find(m=>m.id===selectedMatch);
+        const p = state.teams.find(t=>t.id===m.teams[index])?.players.find(p=>p.id===player);
+        if (!p) throw Error("Elige un jugador del equipo.");
+        if (add && (m.final || m.score[index]>=99)) throw Error("Para corregir un resultado final o revisar el marcador, usa los campos de goles.");
+        if (!add && goalsFor(m,index).length>=m.score[index]) throw Error("Este equipo no tiene goles sin asignar.");
+        if (add) m.score[index]++;
+        m.goals ||= [];
+        m.goals.push({id:crypto.randomUUID(),side:index,name:p.name});
+      },e.submitter) && add && selectedMatch===matchId) {
+        const inputs = element("fest-score").elements;
+        inputs.home.value = getSelected().score[0];
+        inputs.away.value = getSelected().score[1];
+      }
+    });
     element("fest-onair-button").onclick = e => save(state=>{state.match=selectedMatch;},e.target);
     submit("fest-score", ({home,away},e) => save(state=>{
       const m = state.matches.find(m=>m.id===selectedMatch);
       if (m.final && e.submitter.value !== "final") throw Error("Para corregir un partido finalizado, confirma el resultado final corregido.");
-      m.score=[Number(home),Number(away)];
+      const scores = [Number(home),Number(away)];
+      if (scores.some((count,side)=>count<goalsFor(m,side).length)) throw Error("Quita las atribuciones de gol necesarias antes de bajar ese marcador.");
+      m.score=scores;
       m.final=e.submitter.value==="final";
     },e.submitter));
     submit("fest-live", ({url},e) => save(state=>{
@@ -306,7 +428,8 @@
     function preview() {
       const roster = players();
       const panel = element("fest-preview");
-      panel.innerHTML = pitch(positions,selectors().map(s=>roster.find(p=>p.id===s.value)),true);
+      const t = team(getSelected().teams[side()]);
+      panel.innerHTML = lineupHeading(t,form.elements.formation.value)+pitch(positions,selectors().map(s=>roster.find(p=>p.id===s.value)),true);
       for (const marker of panel.querySelectorAll("[data-position]")) {
         const i = Number(marker.dataset.position);
         marker.onpointerdown = e => marker.setPointerCapture(e.pointerId);
@@ -360,7 +483,7 @@
       const roster = state.teams.find(t=>t.id===m.teams[side()]).players;
       const starters = ids.map(id=>roster.find(p=>p.id===id));
       if (starters.some(p=>!p)) throw Error("Selección desactualizada. Vuelve a elegir a los jugadores.");
-      m.lineups[side()]={formation,ids,players:starters.map(({name,number})=>({name,number})),positions:structuredClone(positions)};
+      m.lineups[side()]={formation,ids,players:starters.map(({name,number,photo})=>({name,number,photo:photo || ""})),positions:structuredClone(positions)};
       state.match=m.id;
       state.side=side();
     },e.submitter));
