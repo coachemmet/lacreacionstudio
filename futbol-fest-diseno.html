@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Fútbol Fest · Vista de diseño</title>
+  <link rel="stylesheet" href="assets/futbol-fest-live.css?v=jugadores-goles-1">
+  <link rel="stylesheet" href="assets/futbol-fest-diseno.css">
+  <script src="assets/futbol-fest-live.js?v=diseno-navidad-1" defer></script>
+</head>
+<body class="ff-design">
+  <header class="ff-hero">
+    <div class="ff-hero-text">
+      <span class="ff-edition">Edición navideña</span>
+      <h1>Fútbol<br>Fest<span>.</span></h1>
+      <p>Resultados y gráficos de transmisión</p>
+    </div>
+    <img src="assets/futbol-fest-edicion.webp" alt="Afiche oficial del Fútbol Fest" width="648" height="1152">
+  </header>
+  <nav class="ff-controls" aria-label="Vista de diseño">
+    <label for="fest-design-view">Vista de prueba</label>
+    <select id="fest-design-view">
+      <option value="jornada">Página de resultados</option>
+      <option value="marcador">Marcador</option>
+      <option value="alineacion">Parado táctico</option>
+      <option value="tabla">Clasificación para OBS</option>
+      <option value="resultados">Resultados para OBS</option>
+    </select>
+    <a id="fest-design-output" target="_blank" rel="noopener" hidden>Abrir gráfico para OBS</a>
+    <p>Equipos y resultados ficticios</p>
+  </nav>
+  <main id="fest-design-preview"></main>
+  <script type="application/json" id="fest-design-fixture">{"teams":[{"id":"a","name":"Atlético Mirador","players":[]},{"id":"b","name":"Valle FC","players":[]},{"id":"c","name":"Unión Sierra","players":[]},{"id":"d","name":"Deportivo Páramo","players":[]}],"matches":[{"id":"1","teams":["a","b"],"score":[3,1],"final":true,"schedule":"Jornada 1 · Cancha 1","goals":[{"side":0,"name":"A. Rojas"},{"side":0,"name":"M. Silva"},{"side":0,"name":"M. Silva"},{"side":1,"name":"L. Ramos"}],"lineups":[{"formation":"1-2-1","positions":[[50,84],[50,64],[26,46],[74,46],[50,21]],"players":[{"name":"N. Torres","number":1},{"name":"M. Silva","number":5},{"name":"J. Mora","number":7},{"name":"A. Rojas","number":9},{"name":"E. León","number":10}]},null]},{"id":"2","teams":["c","d"],"score":[2,2],"final":true,"schedule":"Jornada 1 · Cancha 2"},{"id":"3","teams":["b","c"],"score":[2,0],"final":true,"schedule":"Jornada 1 · Cancha 1"}],"live":"","match":"1","side":0}</script>
+</body>
+</html>
