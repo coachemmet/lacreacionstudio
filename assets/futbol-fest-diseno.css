@@ -1,0 +1,82 @@
+.ff-design {
+  --ink: #141913;
+  --paper: #f6f1e6;
+  --gold: #ffc32b;
+  --red: #99151e;
+  --green: #14271b;
+  margin: 0;
+  color: var(--ink);
+  background: #111912;
+  font: 16px/1.45 system-ui,sans-serif;
+}
+.ff-design *, .ff-design *::before, .ff-design *::after { box-sizing: border-box; }
+.ff-design h1,.ff-design h2 { margin: 0; font-family: Impact, "Arial Narrow", sans-serif; font-weight: 900; font-style: italic; text-transform: uppercase; line-height: .98; }
+.ff-hero {
+  max-width: 1200px;
+  margin: 24px auto 0;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(140px,26%);
+  align-items: stretch;
+  min-height: 310px;
+  color: var(--paper);
+  background: repeating-linear-gradient(127deg,transparent 0 36px,#00000014 36px 38px),radial-gradient(ellipse at 33% 20%,#c7282e 0,var(--red) 48%,#540f15 100%);
+  border-bottom: 6px solid var(--gold);
+}
+.ff-hero-text { padding: clamp(24px,6vw,78px); align-self: center; }
+.ff-hero h1 { font-size: clamp(52px,11vw,136px); letter-spacing: -.045em; line-height: .83; margin: 18px 0; }
+.ff-hero h1 span { color: var(--gold); }
+.ff-hero p { margin: 0; font-weight: 700; }
+.ff-edition { display: inline-block; background: var(--gold); color:var(--ink); padding: 4px 13px; font-size:.85rem; font-weight:850; transform: skewX(-8deg); }
+.ff-hero img { width: 100%; height: 100%; max-height: 430px; object-fit: cover; object-position: center 46%; display: block; }
+.ff-controls,.ff-design main { max-width: 1200px; margin: auto; }
+.ff-controls { display:flex; align-items:center; flex-wrap:wrap; gap:12px; background: #26372a; color: var(--paper); padding:14px 24px; }
+.ff-controls label { font-weight: 800; }
+.ff-controls select { background: var(--paper); color: var(--ink); border:0; border-radius:3px; font:inherit; padding:8px 12px; }
+.ff-controls a { color:var(--gold); font-weight:700; }
+.ff-controls p { margin:0 0 0 auto; font-size:.85rem; }
+.ff-design main { padding: 24px 0 48px; }
+.ff-board { display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap:24px; align-items:start; }
+.ff-card { background: var(--paper); padding:24px; border-top:5px solid var(--gold); }
+.ff-card h2 { font-size:clamp(32px,5vw,55px); margin-bottom:20px; }
+.ff-results { display:grid; gap:13px; }
+.ff-results article { border:1px solid #c6c2b6; background:#fffdf7; }
+.ff-match-meta { display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--red); color:white; padding:9px 13px; font-size:.8rem; text-transform:uppercase; font-weight:750; }
+.ff-match-row { display:grid; align-items:center; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:12px; padding:12px; }
+.ff-side { display:flex; align-items:center; gap:8px; min-width:0; }
+.ff-side:last-child { flex-direction:row-reverse; text-align:right; }
+.ff-side b { overflow-wrap:anywhere; }
+.ff-crest { display:grid; place-items:center; flex:0 0 34px; height:38px; background:var(--green); color:var(--paper); border-radius:3px 3px 13px 13px; font-size:.72rem; font-weight:900; }
+.ff-match-row > strong { background:var(--gold); padding:6px 11px; white-space:nowrap; font-size:clamp(17px,3.2vw,31px); font-style:italic; }
+.ff-design .fest-scorers { list-style:none; padding:0 12px 9px; margin:0; color:#394434; }
+.ff-design .fest-scorers li { padding:4px 0; border-top:1px solid #dfdbd0; font-size:.9rem; }
+.ff-design .fest-table th,.ff-design .fest-table td { padding:10px 7px; text-align:center; border-color:#bfbfb0; white-space:nowrap; }
+.ff-design .fest-table th:first-child { text-align:left; white-space:normal; min-width:124px; }
+.ff-design .fest-table thead { color:white; background:var(--green); }
+.ff-design .fest-table tbody tr:nth-child(odd) { background:#e8e8d9; }
+.ff-design .fest-table tbody td:last-child { background:#ffce53; font-weight:900; }
+.ff-scorecard,.ff-lineup { background:var(--green); color:var(--paper); max-width:960px; margin:auto; border-bottom:5px solid var(--gold); }
+.ff-scorecard .ff-match-row { padding:clamp(8px,3vw,26px); }
+.ff-scorecard .ff-side { font-size:clamp(14px,4vw,34px); }
+.ff-scorecard .ff-match-row > strong { color:var(--ink); font-size:clamp(22px,5vw,47px); }
+.ff-scorecard .ff-crest { background:var(--paper); color:var(--red); }
+.ff-lineup { max-width:660px; padding-bottom:16px; }
+.ff-design .ff-lineup .fest-heading { padding:16px; font-size:clamp(24px,5vw,45px); margin:0; }
+.ff-design .fest-pitch { width:calc(100% - 32px); max-width:530px; aspect-ratio:6/5; }
+.ff-design .fest-player b { background:var(--gold); color:var(--ink); min-width:26px; }
+.ff-design .fest-player span { color:white; white-space:nowrap; font-size:clamp(11px,3vw,16px); }
+.ff-clean { background:transparent; }
+.ff-clean .ff-hero,.ff-clean .ff-controls { display:none; }
+.ff-clean main { padding:0; max-width:960px; }
+@media(max-width:1248px) { .ff-hero,.ff-controls,.ff-design main { margin-inline:24px; } .ff-clean main { margin-inline:auto; } }
+@media(max-width:870px) { .ff-board { grid-template-columns:1fr; } }
+@media(max-width:540px) {
+  .ff-hero,.ff-controls,.ff-design main { margin-inline:12px; }
+  .ff-hero { min-height:220px; margin-top:12px; grid-template-columns:minmax(0,1fr) 32%; }
+  .ff-hero-text,.ff-card,.ff-controls { padding:14px; }
+  .ff-controls p { margin-left:0; }
+  .ff-card h2 { margin-bottom:14px; }
+  .ff-match-row { gap:6px; padding:8px; }
+  .ff-side { gap:4px; font-size:.78rem; }
+  .ff-crest { flex-basis:24px; height:28px; font-size:.6rem; }
+  .ff-match-row > strong { padding:5px 6px; }
+}
