@@ -22,3 +22,11 @@
 .fest-player{position:absolute;z-index:1;transform:translate(-50%,-50%);display:grid;justify-items:center;text-align:center;max-width:28%;touch-action:none}
 .fest-player b,.fest-player span{background:#102c20;color:white;border-radius:6px;padding:2px 6px;overflow-wrap:anywhere}
 button.fest-player{cursor:grab}
+
+.fest-output-preview{margin:12px 0 16px;padding:16px;background:#101811;border-radius:10px}
+.fest-heading img{width:2em;height:2em;margin:0 .45em 0 0}
+.fest-player .fest-portrait{display:block;width:clamp(26px,8vw,52px);height:clamp(26px,8vw,52px);object-fit:cover;object-position:center 35%;border:2px solid #e7f8ec;border-radius:50%;background:#102c20;pointer-events:none}
+.fest-player:has(.fest-portrait) b{margin-top:-.5em}
+.fest-panel button.fest-player{padding:0;border:0;background:transparent}
+.fest-panel button.fest-player:focus-visible{outline:2px solid white;outline-offset:4px}
+.fest-scorers{font-size:.9em;margin:.35em 0 .8em}
