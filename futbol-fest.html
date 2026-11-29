@@ -82,9 +82,11 @@
     <h2>Edición navideña</h2>
     <p>La magia de la Navidad se juega en equipo.</p>
     <ul class="pill-list">
-      <li>18 al 20 de diciembre de 2026</li>
+      <li>Desde el 17 de diciembre de 2026</li>
       <li>MetroAtletik</li>
-      <li>Categorías 2017–2020</li>
+      <li>Categorías 2016–2020</li>
+      <li>US$15 por jugador</li>
+      <li>Inscripciones hasta el 5 de diciembre</li>
     </ul>
     <div class="actions">
       <a class="button" href="https://wa.me/584220710134?text=Hola%2C%20quiero%20consultar%20c%C3%B3mo%20inscribir%20a%20mi%20equipo%20en%20la%20edici%C3%B3n%20navide%C3%B1a%20de%20F%C3%BAtbol%20Fest%20en%20M%C3%A9rida." target="_blank" rel="noopener noreferrer">Consultar por equipos</a>
@@ -98,8 +100,14 @@
 <section class="section band feature" id="experiencia"><div class="wrap">
   <div class="section-head"><div><span class="eyebrow">Fútbol · Familia · Comunidad · Marcas</span><h2>Una gran familia del fútbol</h2></div></div>
   <p>Fútbol Fest reúne a jugadores, familias y marcas para celebrar la Navidad dentro y fuera de la cancha.</p>
+  <h3>Qué disfrutan los equipos y sus familias</h3>
+  <ul class="ff-list">
+    <li>Transmisión en vivo para seguir el torneo desde casa.</li>
+    <li>Premiación y reconocimiento al jugador del partido.</li>
+    <li>Zona de hidratación y espacios de entretenimiento para la familia.</li>
+  </ul>
   <h3>Categorías por año de nacimiento</h3>
-  <ul class="pill-list"><li>2017</li><li>2018</li><li>2019</li><li>2020</li></ul>
+  <ul class="pill-list"><li>2016</li><li>2017</li><li>2018</li><li>2019</li><li>2020</li></ul>
 </div></section>
 
 <section class="section band" id="patrocinios"><div class="wrap">
@@ -211,6 +219,7 @@
     <h2 id="mini-emmet-title">Mini Emmet</h2>
     <p>¡Hola! Soy Mini Emmet, asistente de Elí Pachano. ¿En qué te ayudo con Fútbol Fest?</p>
     <div class="mini-emmet-options">
+      <button type="button" data-topic="benefits">Beneficios de participar</button>
       <button type="button" data-topic="teams">Equipos e inscripciones</button>
       <button type="button" data-topic="sponsors">Patrocinios</button>
       <button type="button" data-topic="venue">Fecha y lugar</button>
@@ -228,8 +237,13 @@
     const reply = chat.querySelector('#mini-emmet-reply');
     const link = chat.querySelector('#mini-emmet-link');
     const responses = {
+      benefits: {
+        text: 'En Fútbol Fest hay premiación y reconocimiento al jugador del partido. Tu familia puede seguir el torneo en vivo desde casa o disfrutar de la zona de entretenimiento en la sede, donde también habrá una zona de hidratación.',
+        linkText: 'Consultar inscripción por WhatsApp',
+        message: 'Hola, Mini Emmet me contó sobre Fútbol Fest. Quiero saber cómo inscribir a mi equipo.'
+      },
       teams: {
-        text: 'El torneo tiene categorías 2017, 2018, 2019 y 2020, según el año de nacimiento. Escríbenos para confirmar cupos y requisitos.',
+        text: 'La inscripción cuesta US$15 por jugador y cierra el 5 de diciembre de 2026. Pueden participar jugadores nacidos entre 2016 y 2020. Escríbenos para confirmar cupos y requisitos.',
         linkText: 'Consultar inscripción por WhatsApp',
         message: 'Hola, Mini Emmet me orientó sobre Fútbol Fest. Quiero consultar cupos y requisitos para inscribir a mi equipo.'
       },
@@ -239,7 +253,7 @@
         message: 'Hola, Mini Emmet me orientó sobre Fútbol Fest. Quiero conocer las opciones de patrocinio para mi marca.'
       },
       venue: {
-        text: 'La edición navideña se realiza del 18 al 20 de diciembre de 2026 en MetroAtletik, Mérida, Venezuela.'
+        text: 'La edición navideña comienza el 17 de diciembre de 2026 en MetroAtletik, Mérida, Venezuela.'
       },
       eli: {
         text: 'Puedes escribirle a Elí por WhatsApp para conversar directamente sobre Fútbol Fest.',
