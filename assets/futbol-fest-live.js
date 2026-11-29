@@ -490,7 +490,45 @@
     render();
   }
 
+  function designPreview(root) {
+    const fixture = JSON.parse(document.getElementById("fest-design-fixture").textContent);
+    record = {revision:0,state:fixture};
+    const selection = document.getElementById("fest-design-view");
+    const link = document.getElementById("fest-design-output");
+    const teamBlock = id => {
+      const t = team(id);
+      return '<span class="ff-side"><span class="ff-crest" aria-hidden="true">'+escape(t.name.split(" ").map(word=>word[0]).slice(0,2).join(""))+'</span><b>'+name(id)+'</b></span>';
+    };
+    const scoreRow = m => '<div class="ff-match-row">'+teamBlock(m.teams[0])+'<strong>'+m.score.join(" – ")+'</strong>'+teamBlock(m.teams[1])+'</div>';
+    const matchCards = () => '<div class="ff-results">'+fixture.matches.filter(m=>m.final).map(m=>
+      '<article><div class="ff-match-meta"><span>'+escape(m.schedule)+'</span><b>Final</b></div>'+scoreRow(m)+scorers(m)+'</article>'
+    ).join("")+'</div>';
+    function viewMarkup(type) {
+      if (type === "marcador") return '<article class="ff-scorecard"><div class="ff-match-meta"><b>Fútbol Fest</b><span>Final</span></div>'+scoreRow(active())+'</article>';
+      if (type === "alineacion") return '<article class="ff-lineup"><div class="ff-match-meta"><b>Fútbol Fest</b><span>Alineación titular · 5 contra 5</span></div>'+lineup(0)+'</article>';
+      if (type === "tabla") return '<section class="ff-card"><h2>Clasificación</h2>'+table()+'</section>';
+      if (type === "resultados") return '<section class="ff-card"><h2>Resultados finales</h2>'+matchCards()+'</section>';
+      return '<div class="ff-board"><section class="ff-card"><h2>Resultados finales</h2>'+matchCards()+'</section>'+
+        '<section class="ff-card"><h2>Clasificación</h2>'+table()+'</section></div>';
+    }
+    const output = query.get("salida");
+    if (["marcador","alineacion","tabla","resultados"].includes(output)) {
+      document.body.classList.add("ff-clean");
+      fill(root,viewMarkup(output));
+      return;
+    }
+    function show() {
+      fill(root,viewMarkup(selection.value));
+      link.hidden = selection.value === "jornada";
+      link.href = "?salida="+selection.value;
+    }
+    selection.onchange = show;
+    show();
+  }
+
   function setup() {
+    const preview = document.getElementById("fest-design-preview");
+    if (preview) { designPreview(preview); return; }
     app = document.getElementById("fest-app");
     if (app && view !== "panel") document.body.classList.add("overlay");
     if (app && view === "panel") {
