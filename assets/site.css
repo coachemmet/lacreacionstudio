@@ -216,3 +216,24 @@ ul{padding-left:1.25rem}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+.mini-emmet { position: fixed; inset-inline-end: 1rem; bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 20; }
+.mini-emmet summary { margin-inline-start: auto; width: max-content; cursor: pointer; list-style: none; background: #d6fb53; color: #101210; }
+.mini-emmet summary::-webkit-details-marker { display: none; }
+.mini-emmet-panel {
+  width: min(22rem, calc(100vw - 2rem)); max-height: 65vh; overflow: auto;
+  margin-bottom: .65rem; padding: 1rem; border: 1px solid #ffffff42;
+  border-radius: 1rem; background: #171a17; color: #fff; box-shadow: 0 .5rem 2rem #0008;
+}
+.mini-emmet[open] { display: flex; flex-direction: column; }
+.mini-emmet[open] summary { order: 1; }
+.mini-emmet-panel h2 { margin: 0; font-size: 1.25rem; }
+.mini-emmet-panel p { margin: .65rem 0; }
+.mini-emmet-options { display: flex; flex-wrap: wrap; gap: .4rem; }
+.mini-emmet-options button {
+  padding: .45rem .65rem; border: 1px solid #ffffff70; border-radius: .5rem;
+  background: #282e28; color: #fff; font: inherit; cursor: pointer;
+}
+.mini-emmet-options button:hover { background: #414941; }
+.mini-emmet a { color: #d6fb53; text-decoration: underline; }
+.mini-emmet :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
